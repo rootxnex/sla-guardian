@@ -1,6 +1,11 @@
-# SLA Guardian 🛡️
+# ResolveIQ — SLA Guardian
 
-**SLA Guardian** is an automated, real-time SLA (Service Level Agreement) monitoring, decision, and enforcement engine designed to maintain service reliability, predict violations, and orchestrate automated remediations.
+ResolveIQ is an explainable complaint decision-intelligence command center. It independently answers two operational questions:
+
+> **Priority:** What should we work on first?  
+> **Escalation:** What requires intervention now?
+
+The prototype includes complaint intake, offline classification fallback, priority and routing decisions, SLA risk, separate work/escalation queues, lifecycle validation, department fallback routing, seeded judge scenarios, and a non-mutating counterfactual simulator.
 
 ---
 
@@ -8,11 +13,11 @@
 
 ```text
 team39/
-├── frontend/          # Web dashboard and UI components
-├── backend/           # API platform and core server services
-├── docs/              # Technical documentation and API specifications
-├── tests/             # Automated test suites
-├── sample-data/       # Mock SLA metrics, logs, and benchmark datasets
+├── frontend/          # Responsive command center (HTML/CSS/JS)
+├── backend/app/       # FastAPI, canonical state and API integration
+├── decision-engine/   # Pure priority, SLA, escalation and simulation rules
+├── docs/              # Architecture and algorithm specifications
+├── tests/             # Engine and API hidden-case tests
 ├── README.md          # Project overview & guidelines
 ├── .gitignore         # Secret protection & build exclusions
 └── .env.example       # Template for required environment variables
@@ -20,65 +25,42 @@ team39/
 
 ---
 
-## 🌿 Git Branching Workflow
+## Run locally
 
-To maintain code quality and ensure `main` remains stable throughout development, team members operate on dedicated component branches:
-
-- **`main`**: Production-ready, stable codebase.
-- **`frontend/member1`**: UI dashboard, visualizations, and user workflows.
-- **`backend/member2`**: API service layer, database integrations, and middleware.
-- **`ai/member3`**: AI predictive models, log analysis, and anomaly detection.
-- **`decision-engine/member4`**: Automated SLA policy evaluation and action triggers.
-
-### Branch Rules:
-1. Never commit directly to `main` for major changes.
-2. Develop features on your respective branch.
-3. Test locally before creating a Pull Request to merge into `main`.
-
----
-
-## 🚀 Quick Start Guide
-
-### 1. Clone & Setup Environment
 ```bash
-git clone <repository-url>
-cd team39
-
-# Create your local environment file from template
-cp .env.example .env
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r backend/requirements.txt
+uvicorn app.main:app --app-dir backend --reload
 ```
 
-> ⚠️ **IMPORTANT**: Never commit your `.env` file or any secret keys (Gemini, OpenAI, Supabase, etc.) to version control.
+Open <http://localhost:8000>. Interactive API docs are at <http://localhost:8000/docs>. No API key or database is needed.
 
-### 2. Frontend Development
-```bash
-cd frontend
-# Install dependencies & start server
-npm install
-npm run dev
-```
-
-### 3. Backend Development
-```bash
-cd backend
-# Setup environment & start API server
-npm install
-# or for python backend:
-# pip install -r requirements.txt
-```
-
----
-
-## 🧪 Testing
+## Test
 
 Run test suites using the following command from the project root or inside `tests/`:
 
 ```bash
-# Run tests
-npm test
+pytest -q
 ```
 
----
+The suite covers the central low-priority/near-breach conflict, new critical complaints, breach overrides, injected clocks, missing category fallback, unavailable department routing, invalid lifecycle transitions, input validation, and counterfactual no-mutation.
+
+Decision-engine CI runs this suite on Python 3.11, 3.12 and 3.13 for relevant pushes and pull requests.
+
+## Core API
+
+| Method | Route | Purpose |
+|---|---|---|
+| POST | `/api/v1/complaints` | Analyze, prioritize, route and start SLA |
+| GET | `/api/v1/dashboard` | Separate priority and escalation queues |
+| GET | `/api/v1/complaints/{id}` | Canonical complaint and decision trace |
+| PATCH | `/api/v1/complaints/{id}/status` | Validated lifecycle transition |
+| POST | `/api/v1/complaints/{id}/reopen` | New SLA cycle with preserved history |
+| POST | `/api/v1/complaints/{id}/simulate` | Non-mutating what-if analysis |
+| PATCH | `/api/v1/departments/{id}/availability` | Exercise fallback routing |
+
+See [architecture](docs/architecture.md), [decision methodology](docs/algorithms.md), and the [engine integration guide](decision-engine/README.md).
 
 ## 📄 License & Hackathon Compliance
 Developed during the hackathon by Team 39. All source code is version-controlled with progressive commit history to verify originality.

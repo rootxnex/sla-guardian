@@ -1,0 +1,41 @@
+name: Decision Engine CI
+
+on:
+  push:
+    paths:
+      - "decision-engine/**"
+      - "tests/**"
+      - ".github/workflows/decision-engine-ci.yml"
+  pull_request:
+    paths:
+      - "decision-engine/**"
+      - "tests/**"
+      - ".github/workflows/decision-engine-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: decision-engine-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install test dependencies
+        run: python -m pip install -r decision-engine/requirements-dev.txt
+      - name: Compile decision engine
+        run: python -m compileall -q decision-engine
+      - name: Run tests
+        run: pytest -q
