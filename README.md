@@ -82,3 +82,6 @@ npm test
 
 ## 📄 License & Hackathon Compliance
 Developed during the hackathon by Team 39. All source code is version-controlled with progressive commit history to verify originality.
+## Frontend API layer
+
+`frontend/src/lib/api.js` is the centralized API client. It reads `VITE_API_URL` (with `NEXT_PUBLIC_API_URL` as a migration fallback), URL-encodes complaint IDs, exposes dashboard, complaint, escalation, incident, department, and simulation methods, and trims submitted text before transport. Keep API keys and database credentials out of frontend environment variables.
