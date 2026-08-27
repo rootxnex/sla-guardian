@@ -4,8 +4,12 @@ from copy import deepcopy
 from datetime import timedelta
 from threading import RLock
 
-from .engine import classify, escalation, priority, sla_state, utcnow
-from .models import Category, Complaint, ComplaintCreate, Department, Event, Level, Status
+from .adapters.ai import ComplaintAnalyzer, RuleFallbackAnalyzer
+from .adapters.decisions import StandaloneDecisionAdapter, decision_adapter
+from .engine import utcnow
+from .models import (Category, Complaint, ComplaintCreate, ComplaintRelationship,
+                     Department, EscalationRecord, Event, Incident, Level,
+                     SLACycle, Status)
 
 
 DEPARTMENT_BY_CATEGORY = {
@@ -16,8 +20,10 @@ SLA_MINUTES = {Level.CRITICAL: 120, Level.HIGH: 240, Level.MEDIUM: 480, Level.LO
 
 
 class Store:
-    def __init__(self) -> None:
+    def __init__(self, analyzer: ComplaintAnalyzer | None = None, decisions: StandaloneDecisionAdapter | None = None) -> None:
         self.lock = RLock()
+        self.analyzer = analyzer or RuleFallbackAnalyzer()
+        self.decisions = decisions or decision_adapter
         self.departments = {
             "DEP-PAY": Department(department_id="DEP-PAY", name="Payments", capacity=8, active_cases=5, backup_department_id="DEP-FIN"),
             "DEP-FIN": Department(department_id="DEP-FIN", name="Finance Support", capacity=10, active_cases=4, backup_department_id="DEP-CEN"),
@@ -28,33 +34,37 @@ class Store:
             "DEP-CEN": Department(department_id="DEP-CEN", name="Central Queue", capacity=100),
         }
         self.complaints: dict[str, Complaint] = {}
+        self.relationships: list[ComplaintRelationship] = []
+        self.incidents: dict[str, Incident] = {}
+        self.sla_cycles: dict[str, list[SLACycle]] = {}
+        self.escalation_records: dict[tuple[str, int, str], EscalationRecord] = {}
         self.next_id = 1040
         self.seed()
 
     def route(self, category: Category) -> tuple[Department, str]:
         primary = self.departments[DEPARTMENT_BY_CATEGORY[category]]
-        if primary.available and primary.active_cases < primary.capacity:
-            return primary, f"Primary department for {category.value}"
         backup = self.departments.get(primary.backup_department_id or "DEP-CEN", self.departments["DEP-CEN"])
-        if backup.available:
-            return backup, f"Rerouted from unavailable or full {primary.name}"
-        return self.departments["DEP-CEN"], "All configured teams unavailable; routed to central queue"
+        result = self.decisions.route(category, primary.department_id, primary.available,
+            100 * min(1, primary.active_cases / max(1, primary.capacity)), backup.department_id, backup.available)
+        target_id = "DEP-CEN" if result.department == "CENTRAL_QUEUE" else result.department
+        return self.departments[target_id], "; ".join(result.reasons)
 
     def create(self, data: ComplaintCreate, *, now=None, elapsed_percent: float = 0) -> Complaint:
         with self.lock:
             now = now or utcnow()
-            inferred, confidence, urgency = classify(data.description)
-            category = data.category or inferred
+            analysis = self.analyzer.analyze(data.description)
+            category = data.category or analysis.category
             source = "USER" if data.category else "FALLBACK"
+            confidence, urgency = analysis.confidence, analysis.urgency
             if data.category:
                 confidence = 1.0
-            p_score, p_level, p_reasons = priority(data.severity, data.customer_impact, urgency)
+            p_score, p_level, p_reasons, p_result = self.decisions.priority(data.severity, data.customer_impact, urgency, category=category)
             department, routing_reason = self.route(category)
             duration = SLA_MINUTES[data.severity]
             start = now - timedelta(minutes=duration * elapsed_percent / 100)
-            state = sla_state(start, duration, now)
+            state = self.decisions.sla(start, duration, now)
             queue = 100 * min(1, department.active_cases / max(1, department.capacity))
-            e_score, e_level, e_reasons = escalation(p_score, state["consumed_percent"], False, department.available, queue)
+            e_score, e_level, e_reasons, e_result = self.decisions.escalation(p_score, state["consumed_percent"], False, department.available, queue)
             self.next_id += 1
             cid = f"CMP-{self.next_id}"
             event = Event(event_type="COMPLAINT_CREATED", payload={"category_source": source}, created_at=now)
@@ -66,17 +76,22 @@ class Store:
                 sla_deadline=state["deadline"], escalation_score=e_score, escalation_level=e_level,
                 escalation_reasons=e_reasons, created_at=now, updated_at=now, events=[event])
             self.complaints[cid] = complaint
+            self.sla_cycles[cid] = [SLACycle(cycle=1, started_at=start, deadline=state["deadline"],
+                duration_minutes=duration, policy_version=1, status="ACTIVE")]
             department.active_cases += 1
             return deepcopy(complaint)
 
     def refresh(self, complaint: Complaint, now=None, *, available=None, queue=None) -> dict:
         now = now or utcnow()
-        state = sla_state(complaint.sla_started_at, complaint.sla_duration_minutes, now)
+        state = self.decisions.sla(complaint.sla_started_at, complaint.sla_duration_minutes, now)
         dept = self.departments[complaint.department_id]
         available = dept.available if available is None else available
         queue = 100 * min(1, dept.active_cases / max(1, dept.capacity)) if queue is None else queue
         breached = max(0, -state["remaining_minutes"])
-        score, level, reasons = escalation(complaint.priority_score, state["consumed_percent"], complaint.reopen_count > 0, available, queue, breached)
+        score, level, reasons, result = self.decisions.escalation(complaint.priority_score, state["consumed_percent"], complaint.reopen_count > 0,
+            available, queue, breached, stalled=complaint.status == Status.ASSIGNED and state["consumed_percent"] >= 50,
+            reassignment_count=complaint.reassignment_count, incident_magnitude=complaint.incident_magnitude,
+            time_remaining_minutes=state["remaining_minutes"])
         return {**state, "escalation_score": score, "escalation_level": level, "escalation_reasons": reasons}
 
     def get(self, cid: str) -> Complaint | None:

@@ -1,6 +1,6 @@
-# ResolveIQ architecture
+# SLA Guardian architecture
 
-ResolveIQ uses a hybrid architecture: AI extracts bounded semantic signals while deterministic code owns consequential operational decisions.
+SLA Guardian uses a hybrid architecture: AI extracts bounded semantic signals while deterministic code owns consequential operational decisions.
 
 ```text
 Complaint text and structured fields
@@ -59,6 +59,8 @@ decision-engine/
 
 For simulation, reconstruct `SLAInput` from canonical state and call `simulate_wait`. Do not persist the hypothetical clock or output.
 
+`backend/app/adapters/decisions.py` is the single operational integration path into these contracts. Duplicate intelligence uses a deterministic offline similarity fallback: same-customer matches are linked as duplicates, while related reports from different customers form incidents. A hosted embedding implementation can replace the adapter without changing API routes.
+
 ## Reliability controls
 
 - Strict ranges reject malformed raw inputs.
@@ -69,8 +71,9 @@ For simulation, reconstruct `SLAInput` from canonical state and call `simulate_w
 - Breaches trigger deterministic L2/L3 overrides.
 - Immutable simulation cannot mutate live state.
 - Routing falls back to a backup and then central queue.
+- The application lifespan evaluator refreshes unresolved escalation risk at a configured interval.
+- Escalation events are unique per complaint, SLA cycle and level.
 
 ## Continuous integration
 
 `.github/workflows/decision-engine-ci.yml` runs on relevant pushes, pull requests and manual dispatch. It uses read-only repository permissions, compiles the engine and executes the suite on Python 3.11, 3.12 and 3.13. Obsolete concurrent runs are cancelled.
-

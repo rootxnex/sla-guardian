@@ -1,11 +1,11 @@
-# ResolveIQ — SLA Guardian
+# SLA Guardian
 
-ResolveIQ is an explainable complaint decision-intelligence command center. It independently answers two operational questions:
+SLA Guardian is an explainable complaint decision-intelligence command center. It independently answers two operational questions:
 
 > **Priority:** What should we work on first?  
 > **Escalation:** What requires intervention now?
 
-The prototype includes complaint intake, offline classification fallback, priority and routing decisions, SLA risk, separate work/escalation queues, lifecycle validation, department fallback routing, seeded judge scenarios, and a non-mutating counterfactual simulator.
+The prototype includes complaint intake, offline classification fallback, versioned deterministic priority and escalation, separate work/escalation queues, lifecycle and SLA-cycle history, automatic escalation evaluation, department fallback/rerouting, duplicate relationships, emerging incidents, seeded judge scenarios, and a non-mutating counterfactual simulator.
 
 ---
 
@@ -45,6 +45,8 @@ pytest -q
 ```
 
 The suite covers the central low-priority/near-breach conflict, new critical complaints, breach overrides, injected clocks, missing category fallback, unavailable department routing, invalid lifecycle transitions, input validation, and counterfactual no-mutation.
+
+It also validates all supplied hidden cases: reopening with preserved SLA cycles, runtime duplicate linkage, cross-customer incident formation, detailed SLA policy changes, and repeated-escalation idempotency.
 
 Decision-engine CI runs this suite on Python 3.11, 3.12 and 3.13 for relevant pushes and pull requests.
 

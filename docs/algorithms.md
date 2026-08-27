@@ -1,6 +1,6 @@
 # Decision methodology
 
-ResolveIQ treats priority and escalation as separate, explainable decisions:
+SLA Guardian treats priority and escalation as separate, explainable decisions:
 
 - **Priority** measures intrinsic importance: “What should be worked first?”
 - **Escalation** measures intervention urgency: “What needs attention now?”
@@ -94,4 +94,3 @@ E = 0.82T + 0.06P + 0.04S + 0.03R + 0.05I
 ## Limitations
 
 These weights are prototype policy choices, not learned probabilities or an ITIL standard. Production use requires domain-owner review, historical validation, policy versioning, outcome monitoring and an audit trail.
-

@@ -79,7 +79,9 @@ class Event(BaseModel):
 class Complaint(BaseModel):
     complaint_id: str
     customer_id: str
+    title: str = "Complaint"
     description: str
+    location: str | None = None
     category: Category
     category_source: Literal["USER", "FALLBACK"]
     category_confidence: float
@@ -103,7 +105,47 @@ class Complaint(BaseModel):
     sla_cycle: int = 1
     stored_escalation_level: int = 0
     duplicate_of: str | None = None
+    incident_id: str | None = None
+    incident_magnitude: float = 0
+    reassignment_count: int = 0
     created_at: datetime
     updated_at: datetime
+    version: int = 1
     events: list[Event] = Field(default_factory=list)
 
+
+class SLACycle(BaseModel):
+    cycle: int
+    started_at: datetime
+    deadline: datetime
+    duration_minutes: int
+    policy_version: int
+    status: Literal["ACTIVE", "COMPLETED"] = "ACTIVE"
+    completed_at: datetime | None = None
+
+
+class EscalationRecord(BaseModel):
+    complaint_id: str
+    sla_cycle: int
+    level: str
+    score: float
+    reasons: list[str]
+    created_at: datetime
+
+
+class ComplaintRelationship(BaseModel):
+    complaint_id: str
+    related_complaint_id: str
+    relationship_type: Literal["DUPLICATE", "RELATED"]
+    similarity_score: float
+    created_at: datetime
+
+
+class Incident(BaseModel):
+    incident_id: str
+    title: str
+    category: Category
+    status: Literal["POSSIBLE", "EMERGING", "CONFIRMED", "RESOLVED"] = "POSSIBLE"
+    complaint_ids: list[str] = Field(default_factory=list)
+    created_at: datetime
+    updated_at: datetime

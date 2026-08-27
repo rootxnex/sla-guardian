@@ -1,2 +1,1 @@
-"""ResolveIQ API package."""
-
+"""SLA Guardian API package."""

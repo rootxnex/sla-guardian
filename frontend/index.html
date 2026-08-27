@@ -1,19 +1,20 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ResolveIQ — Intelligent Complaint Command Center</title><link rel="stylesheet" href="/assets/styles.css"></head>
+<title>SLA Guardian — Intelligent Complaint Command Center</title><link rel="stylesheet" href="/assets/styles.css"><link rel="stylesheet" href="/assets/workspace.css"></head>
 <body><div class="shell">
-  <aside><div class="brand"><span>R</span><div>ResolveIQ<small>SLA GUARDIAN</small></div></div>
-    <nav><button class="active">⌁ <span>Command center</span></button><button>▤ <span>Complaints</span></button><button>◇ <span>Incidents</span></button><button>◎ <span>Departments</span></button></nav>
+  <aside><div class="brand"><span>S</span><div>SLA Guardian<small>COMPLAINT COMMAND CENTER</small></div></div>
+    <nav><button class="active" data-view="dashboard">◈ <span>Overview</span></button><button data-view="complaints">▤ <span>Complaints</span></button><button data-view="escalation">⚡ <span>Escalation center</span></button><button data-view="incidents">⛓ <span>Duplicates & incidents</span></button><button data-view="departments">◎ <span>Departments</span></button></nav>
     <div class="system"><i></i><div>Decision engine<small>All systems operational</small></div></div>
   </aside>
-  <main><header><div><p>OPERATIONS / LIVE</p><h1>Intelligent Command Center</h1><span class="subtitle">Know what to work next—and what needs intervention now.</span></div><button id="newBtn" class="primary">＋ New complaint</button></header>
-    <section id="stats" class="stats"><div class="skeleton"></div></section>
-    <section class="insight"><div class="bulb">✦</div><div><b>Priority and escalation answer different questions.</b><p>Priority ranks business importance. Escalation measures the risk of continued waiting.</p></div><span>DECISION MODEL v1</span></section>
-    <section class="queues"><div class="panel"><div class="panelhead"><div><label>WORK NEXT</label><h2>Priority queue</h2></div><em>Business impact</em></div><div id="priority" class="rows"></div></div>
-      <div class="panel alert"><div class="panelhead"><div><label>ACT NOW</label><h2>Escalation queue</h2></div><em>SLA pressure</em></div><div id="escalation" class="rows"></div></div></section>
-    <section class="incident" id="incident"></section>
+  <main><header><div><p>GOOD MORNING · SLA OPERATIONS <i class="live-dot"></i> LIVE</p><h1>Command Center</h1><span class="subtitle">Know what is important, what is running out of time, and what requires intervention now.</span></div><button id="newBtn" class="primary">＋ New complaint</button></header>
+    <div id="dashboardView"><section id="stats" class="stats"><div class="skeleton"></div></section>
+      <section class="insight"><div class="bulb">✦</div><div><b>Priority and escalation answer different questions.</b><p>Priority ranks business importance. Escalation measures the risk of continued waiting.</p></div><span>DECISION MODEL v1</span></section>
+      <section class="radar panel alert"><div class="panelhead"><div><label>ACT NOW</label><h2>Escalation Radar</h2></div><em><i class="live-dot"></i> LIVE SLA PRESSURE</em></div><div id="escalation" class="rows"></div></section>
+      <section class="queues"><div class="panel"><div class="panelhead"><div><label>WORK NEXT</label><h2>Priority queue</h2></div><em>Intrinsic importance</em></div><div id="priority" class="rows"></div></div>
+        <div class="panel pressure"><div class="panelhead"><div><label>SLA PRESSURE</label><h2>Time health</h2></div><em>By SLA consumption</em></div><div id="pressure" class="pressure-bars"></div></div></section>
+      <section class="incident" id="incident"></section></div>
+    <section id="pageView" class="page-view" hidden></section>
   </main></div>
   <dialog id="detail"><button class="close">×</button><div id="detailBody"></div></dialog>
   <dialog id="create"><button class="close">×</button><h2>Submit a complaint</h2><p class="muted">Semantic signals are extracted; deterministic rules make the decisions.</p><form id="form"><label>Customer ID<input name="customer_id" value="CUST-100" required></label><label>Description<textarea name="description" required>₹5000 was deducted but my order failed.</textarea></label><div class="twocol"><label>Severity<select name="severity"><option>LOW</option><option>MEDIUM</option><option selected>HIGH</option><option>CRITICAL</option></select></label><label>Customer impact<select name="customer_impact"><option>LOW</option><option>MEDIUM</option><option selected>HIGH</option><option>CRITICAL</option></select></label></div><button class="primary" type="submit">Analyze & route complaint</button></form></dialog>
   <script src="/assets/app.js"></script></body></html>
-
