@@ -2,6 +2,7 @@ import importlib
 
 
 def test_persistence_backend_defaults_to_memory(monkeypatch):
+    monkeypatch.setenv("SLA_GUARDIAN_SKIP_ENV_FILE", "1")
     monkeypatch.delenv("PERSISTENCE_BACKEND", raising=False)
     import app.core.config as config
 

@@ -17,7 +17,7 @@ Health: <http://localhost:8000/api/v1/health>
 
 The zero-secret development adapter uses in-memory seeded data. The backend now loads `backend/.env` locally without overriding environment variables provided by your terminal or deployment platform. For Supabase, apply `migrations/001_initial_schema.sql` using the SQL editor or migration tooling and keep the server credential exclusively in the backend environment. The schema includes SLA cycles, relationships, incidents, and idempotent escalation events.
 
-`PERSISTENCE_BACKEND=memory` is the current runnable mode. Do **not** set it to `postgres` until the PostgreSQL write adapter is deployed; otherwise `/api/v1/health` correctly reports that persistence is not ready. This avoids a misleading configuration where credentials exist but complaint writes still only live in process memory.
+`PERSISTENCE_BACKEND=memory` is the zero-secret demo mode. Set `PERSISTENCE_BACKEND=postgres` only with a valid server-only `DATABASE_URL`; the PostgreSQL adapter atomically persists the full complaint state, including events, SLA cycles, relationships, incidents and escalation records.
 
 Unresolved complaints are evaluated automatically every 60 seconds. Configure this with `ENABLE_ESCALATION_SCHEDULER` and `ESCALATION_INTERVAL_SECONDS`.
 

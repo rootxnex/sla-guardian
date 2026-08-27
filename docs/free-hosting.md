@@ -5,7 +5,7 @@
 ```text
 GitHub repository → Render Free Web Service → SLA Guardian (FastAPI + frontend)
                                                │
-                                               └─ Supabase Free (database/auth roadmap)
+                                               └─ Supabase Free (PostgreSQL persistence)
 ```
 
 The current repository serves the static frontend and the FastAPI API from one process, so **one Render Web Service** is enough. The supplied `render.yaml` configures that service.
@@ -14,11 +14,11 @@ The current repository serves the static frontend and the FastAPI API from one p
 
 The hosted version is a **hackathon/demo deployment**, not durable production hosting yet:
 
-- It currently uses the in-memory repository (`PERSISTENCE_BACKEND=memory`). New complaints disappear when the server restarts or sleeps.
+- The Blueprint defaults to in-memory demo data (`PERSISTENCE_BACKEND=memory`). Enable PostgreSQL mode in Render environment settings after applying the migration and adding a valid `DATABASE_URL`.
 - Demo authentication is intentionally not production authentication.
 - Do not add Supabase service keys, database passwords, or any secret to GitHub or frontend files.
 
-Apply the PostgreSQL write adapter and production authentication/RLS before claiming persistent production hosting.
+Configure production authentication/RLS before claiming production hosting.
 
 ## Deploy to Render
 
@@ -44,7 +44,7 @@ SEED_DEMO_DATA=true
 AUTH_REQUIRED=false
 ```
 
-Later, after the real PostgreSQL adapter exists, configure server-only values in Render's Environment settings—not in source control:
+For durable Supabase-backed state, configure server-only values in Render's Environment settings—not in source control:
 
 ```text
 DATABASE_URL=<Supabase PostgreSQL connection string>
@@ -53,7 +53,7 @@ SUPABASE_SECRET_KEY=<server-only key>
 AUTH_REQUIRED=true
 ```
 
-Do not change `PERSISTENCE_BACKEND` to `postgres` until that adapter has been implemented and tested.
+After applying the Supabase migration, set `PERSISTENCE_BACKEND=postgres` and redeploy. The adapter stores the full runtime lifecycle state atomically in PostgreSQL; verify this by creating a complaint, restarting the service, then retrieving the same complaint.
 
 ## Free-tier behavior
 

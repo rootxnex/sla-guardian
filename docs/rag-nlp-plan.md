@@ -1,8 +1,8 @@
-# SLA Guardian: RAG and NLP plan
+# SLA Guardian: local NLP and future RAG plan
 
 ## Product decision
 
-Use **offline hybrid retrieval plus deterministic NLP enrichment**. SLA Guardian makes no GPT/OpenAI, external LLM, or external embedding API calls. The deterministic `decision-engine/` remains the only authority for priority, SLA deadlines and escalation levels.
+The current hackathon build uses **deterministic local NLP enrichment** only. It makes no GPT/OpenAI, external LLM, or external embedding API calls. Offline hybrid retrieval is a future enhancement; the deterministic `decision-engine/` remains the only authority for priority, SLA deadlines and escalation levels.
 
 ```text
 Complaint text → NLP enrichment → validated/bounded signals → deterministic decision engine

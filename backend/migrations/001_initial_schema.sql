@@ -1,6 +1,15 @@
 create extension if not exists pgcrypto;
 create extension if not exists vector;
 
+-- Runtime snapshot preserves the complete complaint domain lifecycle atomically.
+-- It is used by the PostgreSQL persistence adapter while normalized tables remain
+-- available for reporting and future query-specific repositories.
+create table if not exists sla_guardian_runtime_state (
+    state_key text primary key,
+    payload jsonb not null,
+    updated_at timestamptz not null default now()
+);
+
 do $$ begin create type complaint_category as enum ('PAYMENT','REFUND','DELIVERY','PRODUCT','TECHNICAL','ACCOUNT','OTHER'); exception when duplicate_object then null; end $$;
 do $$ begin create type complaint_status as enum ('OPEN','ASSIGNED','IN_PROGRESS','RESOLVED','CLOSED','REOPENED'); exception when duplicate_object then null; end $$;
 do $$ begin create type priority_level as enum ('LOW','MEDIUM','HIGH','CRITICAL'); exception when duplicate_object then null; end $$;

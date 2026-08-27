@@ -12,6 +12,8 @@ def _load_local_environment() -> None:
     small loader keeps the documented local `cp .env.example .env` workflow
     working without adding a runtime dependency or ever logging secret values.
     """
+    if os.getenv("SLA_GUARDIAN_SKIP_ENV_FILE") == "1":
+        return
     env_file = Path(__file__).resolve().parents[2] / ".env"
     if not env_file.exists():
         return

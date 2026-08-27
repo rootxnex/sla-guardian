@@ -20,7 +20,7 @@ SLA_MINUTES = {Level.CRITICAL: 120, Level.HIGH: 240, Level.MEDIUM: 480, Level.LO
 
 
 class Store:
-    def __init__(self, analyzer: ComplaintAnalyzer | None = None, decisions: StandaloneDecisionAdapter | None = None) -> None:
+    def __init__(self, analyzer: ComplaintAnalyzer | None = None, decisions: StandaloneDecisionAdapter | None = None, *, seed_data: bool = True) -> None:
         self.lock = RLock()
         self.analyzer = analyzer or RuleFallbackAnalyzer()
         self.decisions = decisions or decision_adapter
@@ -39,7 +39,16 @@ class Store:
         self.sla_cycles: dict[str, list[SLACycle]] = {}
         self.escalation_records: dict[tuple[str, int, str], EscalationRecord] = {}
         self.next_id = 1040
-        self.seed()
+        self._persist_callback = None
+        if seed_data:
+            self.seed()
+
+    def set_persistence(self, callback) -> None:
+        self._persist_callback = callback
+
+    def persist(self) -> None:
+        if self._persist_callback:
+            self._persist_callback(self)
 
     def route(self, category: Category) -> tuple[Department, str]:
         primary = self.departments[DEPARTMENT_BY_CATEGORY[category]]

@@ -95,6 +95,7 @@ class ComplaintService:
             self._recalculate_priority(stored)
             self.evaluate_escalation(stored.complaint_id)
             complaint = self.store.get(stored.complaint_id)
+            self.store.persist()
         return self.serialize(complaint)
 
     def list(self, filters: ComplaintFilters) -> dict:
@@ -154,6 +155,7 @@ class ComplaintService:
             complaint.updated_at, complaint.version = now, complaint.version + 1
             complaint.events.append(Event(event_type="COMPLAINT_UPDATED", payload={"changes": changes, "reason": request.reason}, created_at=now))
             self.evaluate_escalation(complaint_id)
+            self.store.persist()
         return self.serialize(self.require(complaint_id))
 
     def priority_queue(self, limit: int = 50) -> list[dict]:
@@ -259,6 +261,7 @@ class ComplaintService:
         self.store.escalation_records[key] = record
         complaint.escalation_level = calculated
         complaint.events.append(Event(event_type="ESCALATED", payload=record.model_dump(mode="json"), created_at=now))
+        self.store.persist()
         return record
 
     def evaluate_all(self) -> dict:
@@ -298,4 +301,5 @@ class ComplaintService:
                     "to": target.department_id, "reason": reason}, created_at=complaint.updated_at))
                 self.evaluate_escalation(complaint.complaint_id)
                 rerouted.append(complaint.complaint_id)
+        self.store.persist()
         return {**department.model_dump(), "rerouted_complaints": rerouted}
