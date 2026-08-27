@@ -15,7 +15,9 @@ uvicorn app.main:app --app-dir backend --reload
 OpenAPI: <http://localhost:8000/docs>  
 Health: <http://localhost:8000/api/v1/health>
 
-The zero-secret development adapter uses in-memory seeded data. For Supabase, apply `migrations/001_initial_schema.sql` using the SQL editor or migration tooling and keep the server credential exclusively in the backend environment. The schema includes SLA cycles, relationships, incidents, and idempotent escalation events.
+The zero-secret development adapter uses in-memory seeded data. The backend now loads `backend/.env` locally without overriding environment variables provided by your terminal or deployment platform. For Supabase, apply `migrations/001_initial_schema.sql` using the SQL editor or migration tooling and keep the server credential exclusively in the backend environment. The schema includes SLA cycles, relationships, incidents, and idempotent escalation events.
+
+`PERSISTENCE_BACKEND=memory` is the current runnable mode. Do **not** set it to `postgres` until the PostgreSQL write adapter is deployed; otherwise `/api/v1/health` correctly reports that persistence is not ready. This avoids a misleading configuration where credentials exist but complaint writes still only live in process memory.
 
 Unresolved complaints are evaluated automatically every 60 seconds. Configure this with `ENABLE_ESCALATION_SCHEDULER` and `ESCALATION_INTERVAL_SECONDS`.
 
@@ -126,6 +128,14 @@ POST /api/v1/operations/evaluate-escalations
 The offline similarity fallback links same-customer/same-category reports as `DUPLICATE`. Similar cross-customer reports remain separate and form an emerging incident after three members. Complaints are never deleted or merged.
 
 Escalation evaluation creates an event only when a complaint reaches a higher actionable level in its current SLA cycle. Repeated evaluation at the same level is idempotent.
+
+### Local NLP enrichment (no external AI API)
+
+```http
+GET /api/v1/complaints/{id}/enrichment
+```
+
+Operator/admin users can view deterministic category evidence, reference IDs, keyword matches and a neutral summary. It uses the local rule adapter only, never changes priority/escalation, and makes no GPT, external LLM, or embedding API call.
 
 ## Errors
 

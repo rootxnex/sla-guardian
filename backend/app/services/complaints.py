@@ -34,6 +34,24 @@ class ComplaintService:
             raise NotFoundError("Complaint not found")
         return complaint
 
+    def enrichment(self, complaint_id: str) -> dict:
+        """Return non-authoritative local NLP evidence for operator review."""
+        complaint = self.require(complaint_id)
+        result = self.store.analyzer.enrich(complaint.description)
+        return {
+            "complaint_id": complaint.complaint_id,
+            "category": result.category,
+            "category_confidence": result.confidence,
+            "urgency_signal": result.urgency,
+            "language": result.language,
+            "references": list(result.references),
+            "matched_keywords": list(result.matched_keywords),
+            "summary": result.summary,
+            "model": result.model,
+            "advisory_only": True,
+            "decision_engine_note": "Priority and escalation are calculated separately by deterministic rules.",
+        }
+
     def serialize(self, complaint) -> dict:
         state = self.store.refresh(complaint)
         data = complaint.model_dump(mode="json")

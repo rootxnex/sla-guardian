@@ -11,7 +11,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .api.dependencies import complaint_service
-from .api.routes import complaints_router, operations_router
+from .api.routes import auth_router, complaints_router, operations_router
 from .core.config import settings
 from .core.errors import DomainError
 from .core.middleware import RequestSizeLimitMiddleware
@@ -52,13 +52,17 @@ def create_app() -> FastAPI:
         fields = [{"field": ".".join(str(part) for part in error["loc"][1:]), "message": error["msg"]} for error in exc.errors()]
         return JSONResponse({"error": {"code": "validation_error", "message": "Request validation failed", "fields": fields}}, status_code=422)
 
+    application.include_router(auth_router, prefix="/api/v1")
     application.include_router(complaints_router, prefix="/api/v1")
     application.include_router(operations_router, prefix="/api/v1")
 
     @application.get("/api/v1/health", tags=["system"])
     def health():
+        persistence_ready = settings.persistence_backend == "memory" or bool(settings.database_url)
         return {"status": "ok", "service": "sla-guardian-api", "version": application.version,
-                "persistence": "memory", "postgresql_configured": bool(settings.database_url),
+                "persistence": settings.persistence_backend,
+                "persistence_ready": persistence_ready,
+                "postgresql_configured": bool(settings.database_url),
                 "scheduler": "enabled" if settings.enable_escalation_scheduler else "disabled"}
 
     # Backward-compatible routes used by the existing frontend.

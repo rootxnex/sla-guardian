@@ -1,13 +1,13 @@
 create extension if not exists pgcrypto;
 create extension if not exists vector;
 
-create type complaint_category as enum ('PAYMENT','REFUND','DELIVERY','PRODUCT','TECHNICAL','ACCOUNT','OTHER');
-create type complaint_status as enum ('OPEN','ASSIGNED','IN_PROGRESS','RESOLVED','CLOSED','REOPENED');
-create type priority_level as enum ('LOW','MEDIUM','HIGH','CRITICAL');
-create type escalation_level as enum ('NORMAL','WATCH','L1','L2','L3');
-create type relationship_type as enum ('DUPLICATE','RELATED');
+do $$ begin create type complaint_category as enum ('PAYMENT','REFUND','DELIVERY','PRODUCT','TECHNICAL','ACCOUNT','OTHER'); exception when duplicate_object then null; end $$;
+do $$ begin create type complaint_status as enum ('OPEN','ASSIGNED','IN_PROGRESS','RESOLVED','CLOSED','REOPENED'); exception when duplicate_object then null; end $$;
+do $$ begin create type priority_level as enum ('LOW','MEDIUM','HIGH','CRITICAL'); exception when duplicate_object then null; end $$;
+do $$ begin create type escalation_level as enum ('NORMAL','WATCH','L1','L2','L3'); exception when duplicate_object then null; end $$;
+do $$ begin create type relationship_type as enum ('DUPLICATE','RELATED'); exception when duplicate_object then null; end $$;
 
-create table departments (
+create table if not exists departments (
     id uuid primary key default gen_random_uuid(),
     code text not null unique,
     name text not null,
@@ -18,7 +18,7 @@ create table departments (
     updated_at timestamptz not null default now()
 );
 
-create table sla_policies (
+create table if not exists sla_policies (
     id uuid primary key default gen_random_uuid(),
     severity priority_level not null,
     category complaint_category,
@@ -29,7 +29,7 @@ create table sla_policies (
     unique nulls not distinct (severity, category, version)
 );
 
-create table complaints (
+create table if not exists complaints (
     id uuid primary key default gen_random_uuid(),
     complaint_number text not null unique,
     customer_id text not null,
@@ -63,7 +63,7 @@ create table complaints (
     check (sla_deadline = sla_started_at + make_interval(mins => sla_duration_minutes))
 );
 
-create table complaint_events (
+create table if not exists complaint_events (
     id uuid primary key default gen_random_uuid(),
     complaint_id uuid not null references complaints(id) on delete cascade,
     event_type text not null,
@@ -72,7 +72,7 @@ create table complaint_events (
     created_at timestamptz not null default now()
 );
 
-create table complaint_sla_cycles (
+create table if not exists complaint_sla_cycles (
     id uuid primary key default gen_random_uuid(),
     complaint_id uuid not null references complaints(id) on delete cascade,
     cycle integer not null check (cycle > 0),
@@ -86,7 +86,7 @@ create table complaint_sla_cycles (
     check (deadline = started_at + make_interval(mins => duration_minutes))
 );
 
-create table escalation_events (
+create table if not exists escalation_events (
     id uuid primary key default gen_random_uuid(),
     complaint_id uuid not null references complaints(id) on delete cascade,
     sla_cycle integer not null,
@@ -97,7 +97,7 @@ create table escalation_events (
     unique (complaint_id, sla_cycle, level)
 );
 
-create table incidents (
+create table if not exists incidents (
     id uuid primary key default gen_random_uuid(),
     title text not null,
     category complaint_category not null,
@@ -106,7 +106,7 @@ create table incidents (
     updated_at timestamptz not null default now()
 );
 
-create table complaint_incidents (
+create table if not exists complaint_incidents (
     complaint_id uuid not null references complaints(id) on delete cascade,
     incident_id uuid not null references incidents(id) on delete cascade,
     similarity_score numeric(5,4) check (similarity_score between 0 and 1),
@@ -114,7 +114,7 @@ create table complaint_incidents (
     primary key (complaint_id, incident_id)
 );
 
-create table complaint_relationships (
+create table if not exists complaint_relationships (
     id uuid primary key default gen_random_uuid(),
     complaint_id uuid not null references complaints(id) on delete cascade,
     related_complaint_id uuid not null references complaints(id) on delete cascade,
@@ -125,17 +125,17 @@ create table complaint_relationships (
     unique (complaint_id, related_complaint_id, relationship)
 );
 
-create index complaints_unresolved_priority_idx on complaints (priority_score desc, created_at)
+create index if not exists complaints_unresolved_priority_idx on complaints (priority_score desc, created_at)
     where status not in ('RESOLVED','CLOSED');
-create index complaints_unresolved_escalation_idx on complaints (escalation_score desc, created_at)
+create index if not exists complaints_unresolved_escalation_idx on complaints (escalation_score desc, created_at)
     where status not in ('RESOLVED','CLOSED');
-create index complaints_sla_deadline_idx on complaints (sla_deadline)
+create index if not exists complaints_sla_deadline_idx on complaints (sla_deadline)
     where status not in ('RESOLVED','CLOSED');
-create index complaints_department_status_idx on complaints (assigned_department_id, status);
-create index complaints_category_created_idx on complaints (category, created_at desc);
-create index complaint_events_timeline_idx on complaint_events (complaint_id, created_at desc);
-create index complaint_sla_cycles_timeline_idx on complaint_sla_cycles (complaint_id, cycle desc);
-create index relationships_related_idx on complaint_relationships (related_complaint_id);
+create index if not exists complaints_department_status_idx on complaints (assigned_department_id, status);
+create index if not exists complaints_category_created_idx on complaints (category, created_at desc);
+create index if not exists complaint_events_timeline_idx on complaint_events (complaint_id, created_at desc);
+create index if not exists complaint_sla_cycles_timeline_idx on complaint_sla_cycles (complaint_id, cycle desc);
+create index if not exists relationships_related_idx on complaint_relationships (related_complaint_id);
 
 alter table departments enable row level security;
 alter table complaints enable row level security;

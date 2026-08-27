@@ -58,8 +58,12 @@ class SimulationRequestV1(BaseModel):
     queue_load_percent: float | None = Field(default=None, ge=0, le=100)
 
 
+class LoginRequest(BaseModel):
+    username: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=120)]
+    password: Annotated[str, StringConstraints(min_length=8, max_length=256)]
+
+
 class RelationshipCreateRequest(BaseModel):
     related_complaint_id: str = Field(min_length=1, max_length=80)
     relationship_type: str = Field(pattern="^(DUPLICATE|RELATED)$")
     similarity_score: float | None = Field(default=None, ge=0, le=1)
-
