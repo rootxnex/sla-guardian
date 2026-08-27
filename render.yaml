@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: sla-guardian
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: PERSISTENCE_BACKEND
+        value: memory
+      - key: SEED_DEMO_DATA
+        value: "true"
+      - key: ENABLE_ESCALATION_SCHEDULER
+        value: "true"
+      - key: ESCALATION_INTERVAL_SECONDS
+        value: "60"
+      - key: AUTH_REQUIRED
+        value: "false"
+      - key: FRONTEND_ORIGINS
+        value: https://sla-guardian.onrender.com

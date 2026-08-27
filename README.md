@@ -62,7 +62,9 @@ Decision-engine CI runs this suite on Python 3.11, 3.12 and 3.13 for relevant pu
 | POST | `/api/v1/complaints/{id}/simulate` | Non-mutating what-if analysis |
 | PATCH | `/api/v1/departments/{id}/availability` | Exercise fallback routing |
 
-See [architecture](docs/architecture.md), [decision methodology](docs/algorithms.md), and the [engine integration guide](decision-engine/README.md).
+See the complete [product architecture, functions, roles and technology stack](docs/product-architecture.md), the [technical-analysis alignment and roadmap](docs/technical-analysis-alignment.md), the [RAG and NLP implementation plan](docs/rag-nlp-plan.md), the [runtime architecture](docs/architecture.md), [decision methodology](docs/algorithms.md), and the [engine integration guide](decision-engine/README.md).
+
+For a free hackathon/demo deployment, see [free hosting on Render](docs/free-hosting.md).
 
 ## 📄 License & Hackathon Compliance
 Developed during the hackathon by Team 39. All source code is version-controlled with progressive commit history to verify originality.
