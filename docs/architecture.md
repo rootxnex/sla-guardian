@@ -22,6 +22,30 @@ Backend persistence, events and API
 Separate WORK NEXT and ACT NOW queues
 ```
 
+## Operator presentation flow
+
+The frontend intentionally presents operational decisions in this order:
+
+```text
+KPI strip (open / at risk / breached / critical / compliance)
+        ↓
+Priority-vs-escalation invariant
+        ↓
+SLA breach-horizon radar + Guardian Intelligence recommendation
+        ↓
+Priority Queue (business importance) + SLA Health (time pressure)
+        ↓
+Complaint inspector with evidence, lifecycle and actions
+```
+
+The breach-horizon radar is ranked by remaining SLA time and escalation risk.
+The Priority Queue is ranked by intrinsic priority score. They must not be
+merged or represented as a single “urgency” score.
+
+The complaint inspector receives its data from `GET /api/v1/complaints/{id}`.
+It renders authoritative backend fields only; local NLP enrichment is advisory
+and cannot overwrite the deterministic priority or escalation result.
+
 ## Ownership boundaries
 
 | Area | Responsibility |
@@ -73,6 +97,9 @@ For simulation, reconstruct `SLAInput` from canonical state and call `simulate_w
 - Routing falls back to a backup and then central queue.
 - The application lifespan evaluator refreshes unresolved escalation risk at a configured interval.
 - Escalation events are unique per complaint, SLA cycle and level.
+- The complaint-detail contract exposes category source, department/routing,
+  separate decision reasons, SLA cycle/policy version, reopen count,
+  duplicate/related signals and event history for operator audit.
 
 ## Continuous integration
 

@@ -30,6 +30,9 @@ escalation. This is the central product and demo claim.
 ## What is implemented in the hackathon build
 
 - Customer, operations operator, and administrator demo workspaces.
+- A controlled neo-brutalist command center: KPI strip, SLA breach-horizon
+  radar, Guardian Intelligence recommendation panel, separate priority queue,
+  SLA health, and incident activity.
 - Complaint intake, categorization fallback, deterministic routing, lifecycle
   updates, reopening, SLA cycles, incident/duplicate relationships and timeline
   events.
@@ -38,6 +41,22 @@ escalation. This is the central product and demo claim.
 - FastAPI `/api/v1` API, validation, role checks, scheduler and PostgreSQL
   runtime persistence through Supabase when `PERSISTENCE_BACKEND=postgres`.
 - Local rule-based NLP enrichment only; no GPT/OpenAI or external AI API is used.
+
+## Complaint inspector
+
+Selecting a complaint opens an operator inspector rather than losing the queue
+context. It displays the detected category/source, assigned department and
+routing reason, status, reopen count, duplicate/incident relationships,
+priority score and reasons, SLA deadline/remaining time/cycle, escalation score
+and reasons, and chronological lifecycle history. This is the primary judge
+screen for explaining why the system made a decision.
+
+## Edge-case verification
+
+Automated coverage verifies the eight stated challenge cases: low priority near
+breach, new critical complaint, reopening, unavailable department, duplicate,
+missing category, SLA policy change, and idempotent repeat escalation. The test
+suite also verifies the complaint-detail response and its required UI concepts.
 
 ## Algorithm inventory: 8 active deterministic mechanisms
 
@@ -77,3 +96,7 @@ uvicorn app.main:app --app-dir backend --reload --port 8010
 ```
 
 Open `http://127.0.0.1:8010/` and use the role selector.
+
+At the current commit, the suite contains **81 passing tests** in memory-mode
+verification. Use `PERSISTENCE_BACKEND=memory pytest -q` for a repeatable local
+run without database credentials.

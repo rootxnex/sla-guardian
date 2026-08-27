@@ -34,6 +34,27 @@ CRITICAL priority + 2% SLA consumed  -> can remain NORMAL escalation
 
 This is the primary product claim and is covered by automated tests.
 
+## Challenge-case verification
+
+The following behaviour is verified in `tests/test_hidden_cases.py`; it is also
+visible in the operator queues and complaint inspector.
+
+| Challenge case | Expected and implemented behaviour |
+|---|---|
+| Low priority approaching SLA breach | Priority stays `LOW`; escalation independently reaches an intervention level. |
+| High-severity new complaint | Priority is `CRITICAL`; escalation starts `NORMAL` while SLA time remains. |
+| Reopened complaint | Reopen count increases; the completed cycle is retained and a new SLA cycle begins. |
+| Department unavailable | Unresolved cases reroute to a configured available fallback and receive a timeline event. |
+| Duplicate complaint | Original complaint is retained; a `DUPLICATE` relationship and duplicate reference are displayed. |
+| Missing category | Local deterministic analysis supplies a validated fallback category and records the source. |
+| SLA changed after assignment | Deadline and policy version update; old/new values are retained in an audit event. |
+| Already escalated | Repeating evaluation does not create another event for the same complaint, SLA cycle, and level. |
+
+The operator inspector makes these outcomes reviewable with category source,
+department/routing reason, distinct priority and escalation explanations, SLA
+deadline/remaining time, lifecycle history, reopen count, and relationship
+signals.
+
 ## Current deterministic decision model
 
 ### Priority inputs - 7 weighted signals
