@@ -1,0 +1,9 @@
+[
+  { "complaint_id": "PAY-1", "title": "Money deducted but payment failed", "description": "My order was not completed." },
+  { "complaint_id": "PRO-1", "title": "Damaged product received", "description": "The item is broken." },
+  { "complaint_id": "DEL-1", "title": "Package not delivered", "description": "The courier is late." },
+  { "complaint_id": "REF-1", "title": "Refund pending", "description": "I have not received my money back." },
+  { "complaint_id": "TEC-1", "title": "App crash", "description": "The website shows an error." },
+  { "complaint_id": "ACC-1", "title": "Account locked", "description": "I cannot reset my password." },
+  { "complaint_id": "OTH-1", "title": "Need help", "description": "I have a general question." }
+]
