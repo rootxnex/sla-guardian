@@ -11,6 +11,83 @@ Operator search → hybrid retrieval → matching policy snippets + citations
 
 This preserves the fundamental rule: priority is intrinsic importance, while escalation is intervention urgency.
 
+## Target production architecture: Knowledge Runtime
+
+SLA Guardian should not be positioned as a generic “RAG chatbot.” Its future
+AI layer is an **evidence retrieval and verification runtime** that selects the
+right source for each operational question:
+
+```text
+Complaint / incident / operator question
+                 ↓
+        Intent and entity extraction
+                 ↓
+          Retrieval planner
+   ┌─────────────┼───────────────────────┐
+   ▼             ▼                       ▼
+Structured SQL  Hybrid retrieval       Live integrations
+SLA policies    full-text + vectors    telemetry / service APIs
+tickets         incidents / runbooks   latency / errors / uptime
+                 ↓
+       Rerank + source verification
+                 ↓
+   Provenance + confidence + conflicts
+                 ↓
+Optional explanation/reasoning interface
+                 ↓
+Deterministic policy engine makes the final decision
+```
+
+| Knowledge type | Preferred source | Example |
+| --- | --- | --- |
+| SLA policy, ticket state, owner, deadline | PostgreSQL / direct API lookup | “What is the exact deadline for CMP-1046?” |
+| Error code, ticket reference, service name | Full-text / BM25 search | “Find policy for UPI timeout TXN-402.” |
+| Prior similar complaints, postmortems, runbooks | Vector + full-text hybrid retrieval | “Show relevant resolved payment incidents.” |
+| Current operational state | Telemetry or service API | “Is Payments API error rate elevated now?” |
+| Service/team/incident dependencies | Knowledge graph, later | “Which team owns the failing downstream service?” |
+
+The retrieval interface must return evidence, source identifiers, policy
+versions, confidence, and conflicts. It must be tenant- and role-filtered
+before results are ranked or displayed.
+
+## Deterministic decision boundary
+
+Retrieved evidence and future ML outputs are advisory inputs—not autonomous
+operational truth:
+
+```text
+Knowledge Runtime + verified operational metrics + historical outcomes
+                              ↓
+              optional breach-risk model (future)
+                              ↓
+      bounded evidence / recommendation / confidence
+                              ↓
+  versioned deterministic Priority + SLA + Escalation policy engine
+                              ↓
+               auditable intervention decision
+```
+
+An optional XGBoost/LightGBM model may estimate a calibrated `P(SLA breach)`
+after a labelled historical dataset and formal evaluation exist. It must never
+replace the current SLA clock, escalation thresholds, or human/policy approval.
+Every recommendation must expose its policy sources, operational evidence,
+confidence, and any owner/runbook contradiction.
+
+## Implementation status — read this first
+
+| Capability | Status in this repository |
+| --- | --- |
+| Deterministic local NLP category/urgency/reference enrichment | **Implemented** in the FastAPI backend as `local-rule-nlp-1.0` |
+| Operator enrichment endpoint | **Implemented:** `GET /api/v1/complaints/{id}/enrichment` |
+| Deterministic duplicate/related-complaint detection | **Implemented** in the complaint service |
+| GPT/OpenAI/external LLM or embedding API | **Not used** |
+| `pgvector`, `knowledge_chunks`, HNSW, RRF, retrieval citations and knowledge-search endpoints | **Not implemented**; the rest of this document is a roadmap |
+| `ai/` Node local embedding module | Isolated prototype; **not wired** into the running FastAPI product |
+
+Do not present the roadmap capabilities as current hackathon features. The live
+product’s final priority and escalation decisions remain deterministic in every
+case.
+
 ## Recommended model stack
 
 | Concern | Recommendation | Reason |

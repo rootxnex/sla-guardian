@@ -85,11 +85,13 @@ The supplied analysis contains valuable future-direction ideas. The following ar
 
 1. **Persistence and identity** - complete Supabase/PostgreSQL repository, Supabase Auth, user profiles, role mapping, and RLS policies.
 2. **Ingestion** - add email/webhook/API connectors with idempotency keys and attachment handling.
-3. **Semantic adapter** - introduce evaluated embeddings for candidate relationships while retaining deterministic approval thresholds and explanations.
-4. **Policy enrichment** - add account tier, financial exposure, service dependency, and organization-specific impact signals only after governance approval.
-5. **Routing optimization** - add explicit agent skills, capacity, workload, and on-call schedules.
-6. **Measurement** - define baseline windows and compute breach rate, mean-time-to-detect, mean-time-to-resolution, triage effort, false-positive rate, and duplicate-cluster precision/recall.
-7. **Pilot evaluation** - report measured results with sample size, period, baseline, and confidence/limitations; never present targets as achieved outcomes.
+3. **Knowledge Runtime** - add RBAC-filtered SQL lookups, full-text search, evaluated embeddings, runbooks/postmortems, citations, confidence and contradiction detection; retain deterministic approval thresholds.
+4. **Live operational evidence** - integrate telemetry/service APIs for latency, errors, uptime and ownership state rather than asking an AI model to infer them.
+5. **Predictive ML** - evaluate a calibrated breach-risk model only after labelled historical outcomes exist; it remains advisory to the deterministic policy engine.
+6. **Policy enrichment** - add account tier, financial exposure, service dependency, and organization-specific impact signals only after governance approval.
+7. **Routing optimization** - add explicit agent skills, capacity, workload, and on-call schedules.
+8. **Measurement** - define baseline windows and compute breach rate, mean-time-to-detect, mean-time-to-resolution, triage effort, false-positive rate, and duplicate-cluster precision/recall.
+9. **Pilot evaluation** - report measured results with sample size, period, baseline, and confidence/limitations; never present targets as achieved outcomes.
 
 ## Metrics plan
 
